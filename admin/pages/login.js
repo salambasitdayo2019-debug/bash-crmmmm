@@ -1,50 +1,36 @@
-import { useState } from "react";
-import { getAuth, signInWithEmailAndPassword } from "firebase/auth";
-import { initializeApp } from "firebase/app";
+// Simple admin login – checks credentials against env vars (NEXT_PUBLIC_ADMIN_EMAIL, NEXT_PUBLIC_ADMIN_PASSWORD)
+import { useState } from 'react';
 
-// ------------------------------------------------------------------
-// Same Firebase configuration as the dashboard
-// ------------------------------------------------------------------
-const firebaseConfig = {
-  apiKey: "AIzaSyDPJPc2uE6E2wtUmtsrP5VWNWORmnG7x6Q",
-  authDomain: "bash-crm-20898.firebaseapp.com",
-  projectId: "bash-crm-20898",
-  storageBucket: "bash-crm-20898.firebasestorage.app",
-  messagingSenderId: "628581111391",
-  appId: "1:628581111391:web:0f8af18589b9e4736d2dea",
-  measurementId: "G-LM534K0F15"
-};
-
-const app = initializeApp(firebaseConfig);
-const auth = getAuth(app);
+const ADMIN_EMAIL = process.env.NEXT_PUBLIC_ADMIN_EMAIL;
+const ADMIN_PASSWORD = process.env.NEXT_PUBLIC_ADMIN_PASSWORD;
 
 export default function Login() {
-  const [email, setEmail] = useState("");
-  const [password, setPassword] = useState("");
+  const [email, setEmail] = useState('');
+  const [password, setPassword] = useState('');
   const [error, setError] = useState(null);
 
-  const handleSubmit = async (e) => {
+  const handleSubmit = (e) => {
     e.preventDefault();
-    try {
-      await signInWithEmailAndPassword(auth, email, password);
-      // after successful sign‑in go to the dashboard
-      window.location.href = "/";
-    } catch (err) {
-      setError(err.message);
+    if (email === ADMIN_EMAIL && password === ADMIN_PASSWORD) {
+      // simple token in localStorage to indicate logged-in admin
+      localStorage.setItem('adminToken', 'logged-in');
+      window.location.href = '/';
+    } else {
+      setError('Invalid admin credentials');
     }
   };
 
   return (
-    <div className="container max-w-sm">
-      <h2 className="text-2xl font-bold text-center mb-4">Admin login</h2>
-      <form onSubmit={handleSubmit} className="space-y-3">
+    <div style={{ maxWidth: '400px', margin: 'auto', padding: '2rem' }}>
+      <h2>Admin login</h2>
+      <form onSubmit={handleSubmit}>
         <input
           type="email"
           placeholder="Email"
           value={email}
           onChange={(e) => setEmail(e.target.value)}
           required
-          className="w-full border rounded p-2"
+          style={{ width: '100%', marginBottom: '0.5rem' }}
         />
         <input
           type="password"
@@ -52,16 +38,11 @@ export default function Login() {
           value={password}
           onChange={(e) => setPassword(e.target.value)}
           required
-          className="w-full border rounded p-2"
+          style={{ width: '100%', marginBottom: '0.5rem' }}
         />
-        <button
-          type="submit"
-          className="w-full bg-primary text-white py-2 rounded hover:bg-secondary"
-        >
-          Login
-        </button>
-        {error && <p className="text-red-600 mt-2">{error}</p>}
+        <button type="submit" style={{ width: '100%' }}>Login</button>
       </form>
+      {error && <p style={{ color: 'red' }}>{error}</p>}
     </div>
   );
 }
